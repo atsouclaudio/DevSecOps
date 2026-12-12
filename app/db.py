@@ -1,6 +1,10 @@
+import os
 import sqlite3
 
-DB_PASSWORD = "xK9mQ2vL8pR4tZ7wN"  # ❌ secret en dur dans le code
+
+def get_password():
+    # ✅ le secret vient de l'environnement (ou d'un coffre-fort), jamais du dépôt
+    return os.environ["DB_PASSWORD"]
 
 
 def get_conn(path=":memory:"):
@@ -8,5 +12,7 @@ def get_conn(path=":memory:"):
 
 
 def find_student(conn, name):
-    # ❌ requête construite par concaténation : injectable
-    return conn.execute(f"SELECT id, name, email FROM students WHERE name = '{name}'").fetchall()
+    # ✅ requête paramétrée : la valeur n'est jamais interprétée comme du SQL
+    return conn.execute(
+        "SELECT id, name, email FROM students WHERE name = ?", (name,)
+    ).fetchall()

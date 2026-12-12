@@ -31,3 +31,8 @@ trivy config --severity HIGH,CRITICAL .
 pytest -q
 ```
 Versions des outils à vérifier avant la démo (tout est lancé via `latest`).
+
+Copy-Item fixed\* . -Recurse -Force
+git diff
+git commit -am "fix securite"
+git push
