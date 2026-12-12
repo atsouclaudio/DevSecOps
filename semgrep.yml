@@ -1,0 +1,9 @@
+rules:
+  - id: sql-construit-par-concatenation
+    languages: [python]
+    severity: ERROR
+    message: "Requête SQL construite par f-string, + ou % : utiliser des paramètres (?, %s)."
+    pattern-either:
+      - pattern: $C.execute(f"...")
+      - pattern: $C.execute("..." + $X)
+      - pattern: $C.execute("..." % $X)

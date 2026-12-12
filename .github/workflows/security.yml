@@ -1,0 +1,29 @@
+name: security
+on: [push, pull_request]
+
+jobs:
+  secu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # gitleaks lit tout l'historique Git
+
+      - name: 1. Secrets (gitleaks)
+        run: docker run --rm -v "$PWD":/repo zricethezav/gitleaks:latest detect --source /repo --no-banner
+
+      - name: 2. SAST (Semgrep)
+        if: ${{ !cancelled() }}   # s’exécute même si un contrôle précédent échoue
+        run: pip install semgrep && semgrep --config semgrep.yml --error app/
+
+      - name: 3. Dockerfile et configuration (Trivy)
+        if: ${{ !cancelled() }}   # s’exécute même si un contrôle précédent échoue
+        run: docker run --rm -v "$PWD":/src aquasec/trivy:latest config --exit-code 1 --severity HIGH,CRITICAL /src
+
+      - name: 4. Revue des droits dans les migrations
+        if: ${{ !cancelled() }}   # s’exécute même si un contrôle précédent échoue
+        run: "! grep -rniE 'GRANT ALL|SUPERUSER' migrations/"
+
+      - name: 5. Tests de sécurité (pytest)
+        if: ${{ !cancelled() }}   # s’exécute même si un contrôle précédent échoue
+        run: pip install pytest && pytest -q
